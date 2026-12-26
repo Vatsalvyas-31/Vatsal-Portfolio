@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ data.name }} | Portfolio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">{{ data.name }}<span>.</span></a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" />
+      <label for="nav-toggle" class="nav-toggle-label" aria-label="Toggle navigation">
+        <span></span>
+      </label>
+      <nav class="nav-links">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#education">Education</a>
+        <a href="#certifications">Certifications</a>
+        <a href="{{ url_for('view_resume') }}" target="_blank" rel="noopener" >Resume</a>
+        <a href="#contact" class="btn-nav">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero">
+    <div class="container hero-content">
+      <p class="eyebrow">Hello, I'm</p>
+      <h1>{{ data.name }}</h1>
+      <p class="subtitle">{{ data.role }}</p>
+      <p class="location">{{ data.location }}</p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">View Projects</a>
+        <a href="{{ url_for('view_resume') }}" target="_blank" rel="noopener" class="btn btn-outline">View Resume</a>
+        <a href="{{ url_for('download_resume') }}" class="btn btn-outline">Download Resume</a>
+        <a href="{{ data.github }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">GitHub</a>
+        <a href="{{ data.linkedin }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="section">
+    <div class="container">
+      <h2 class="section-title">About Me</h2>
+      <p class="about-text">{{ data.summary }}</p>
+      <div class="hobbies">
+        <span class="hobbies-label">Interests:</span>
+        {% for hobby in data.hobbies %}
+          <span class="chip">{{ hobby }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">Technical Skills</h2>
+      <div class="grid grid-skills">
+        {% for group, items in data.skills.items() %}
+          <div class="card">
+            <h3>{{ group }}</h3>
+            <div class="tag-list">
+              {% for skill in items %}
+                <span class="tag">{{ skill }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Featured Projects</h2>
+        <div class="filter-bar">
+          {% for cat in categories %}
+            <a
+              href="{{ url_for('home', category=cat) }}#projects"
+              class="filter-btn {% if selected_category == cat %}active{% endif %}"
+            >
+              {{ cat }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="grid grid-projects">
+        {% for project in projects %}
+          <article class="card project-card">
+            <span class="project-category">{{ project.category }}</span>
+            <h3>{{ project.title }}</h3>
+            <p class="project-desc">{{ project.description }}</p>
+            <ul class="project-highlights">
+              {% for point in project.highlights %}
+                <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+            <div class="tag-list">
+              {% for tech in project.tech %}
+                <span class="tag">{{ tech }}</span>
+              {% endfor %}
+            </div>
+            <div class="project-footer">
+              <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                Live Demo &rarr;
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Education Section -->
+  <section id="education" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">Education</h2>
+      <div class="timeline">
+        {% for edu in data.education %}
+          <div class="timeline-item card">
+            <div class="timeline-header">
+              <h3>{{ edu.degree }}</h3>
+              <span class="badge">{{ edu.period }}</span>
+            </div>
+            <p class="institution">{{ edu.institution }}</p>
+            <p class="score">{{ edu.score }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Certifications Section -->
+  <section id="certifications" class="section">
+    <div class="container">
+      <h2 class="section-title">Certifications</h2>
+      <div class="grid grid-certs">
+        {% for cert in data.certifications %}
+          <div class="card cert-card">
+            <h3>{{ cert.name }}</h3>
+            <p class="cert-issuer">{{ cert.issuer }}</p>
+            <span class="cert-date">{{ cert.date }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="section section-alt">
+    <div class="container contact-grid">
+      <div>
+        <h2 class="section-title">Get In Touch</h2>
+        <p class="contact-intro">
+          Open to Python development, data analytics, and AI/ML opportunities. Feel free to reach out directly or send a message using the form.
+        </p>
+        <ul class="contact-details">
+          <li><strong>Email:</strong> <a href="mailto:{{ data.email }}">{{ data.email }}</a></li>
+          <li><strong>Phone:</strong> <a href="tel:{{ data.phone }}">{{ data.phone }}</a></li>
+          <li><strong>Location:</strong> {{ data.location }}</li>
+        </ul>
+      </div>
+
+      <form action="{{ url_for('contact') }}" method="POST" class="card contact-form">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" placeholder="Your name" required />
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required />
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="4" placeholder="Write your message..." required></textarea>
+
+        <button type="submit" class="btn btn-primary">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>&copy; {{ current_year }} {{ data.name }}. Built with Python, Flask, HTML &amp; CSS.</p>
+      <div class="footer-links">
+        <a href="{{ data.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="{{ data.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:{{ data.email }}">Email</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
